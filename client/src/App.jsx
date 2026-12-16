@@ -12,7 +12,7 @@ import NavBar from "./components/NavBar";
 import Footer from "./components/Footer";
 import Login from "./components/Login";
 import AmbientBackground from "./components/motion/AmbientBackground";
-import SplashCursor from "./components/motion/SplashCursor";
+import Ribbons from "./components/motion/Ribbons";
 import { AppContext } from "./context/AppContext";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -76,6 +76,7 @@ const App = () => {
 
     return (
         <div className="relative min-h-screen flex flex-col">
+            {/* ScrollTrigger top progress bar */}
             <div
                 ref={progressRef}
                 aria-hidden="true"
@@ -84,13 +85,10 @@ const App = () => {
             />
 
             <AmbientBackground />
-            <SplashCursor
-                rainbow
-                size={1}
-                force={1}
-                swirl={3}
-                trail={1}
-                clickSplash
+            <Ribbons
+                colors={["#3847ff", "#7c84ff", "#c7cbff"]}
+                thickness={30}
+                length={1.4}
             />
             <ToastContainer
                 position="bottom-right"
