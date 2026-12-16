@@ -1,10 +1,13 @@
 #  Imagify — AI-Powered Text-to-Image SaaS
 
+Live : https://imagifyai-alpha.vercel.app
+
 Imagify is a modern AI-powered Text-to-Image SaaS application built using the **MERN stack** and powered by the **Clipdrop API**. It allows users to transform simple text prompts into stunning AI-generated images with just one click.
 
 Designed for designers, marketers, developers, and creative enthusiasts, Imagify makes AI-powered image generation simple, accessible, and intuitive.
 
-<img width="1876" height="880" alt="image" src="https://github.com/user-attachments/assets/a4806ddf-e321-4d9d-b7af-a05e7d790833" />
+<img width="2688" height="1512" alt="upsampled_img_10874652342039224204" src="https://github.com/user-attachments/assets/ef88d216-6606-4bdc-945a-018cedf6bb58" />
+
 
 
 ##  Features
