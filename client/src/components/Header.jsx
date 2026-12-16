@@ -1,12 +1,56 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect, useRef } from "react";
 import { assets } from "../assets/assets";
-import { motion } from "framer-motion";
 import { AppContext } from "../context/AppContext";
 import { useNavigate } from "react-router-dom";
+import gsap from "gsap";
+import ParticleText from "./motion/ParticleText";
+import MaskedHeading from "./motion/MaskedHeading";
+import CircularCarousel from "./motion/CircularCarousel";
+import MagneticButton from "./motion/MagneticButton";
+
+const carouselItems = [
+    {
+        src: assets.IMG,
+        alt: "Futuristic humanoid robot thinking",
+        title: "Thinker",
+        subtitle: "Concept Art",
+    },
+    {
+        src: assets.sample_img_1,
+        alt: "Neon cyberpunk robot in rain",
+        title: "Cyber Street",
+        subtitle: "Sci-Fi",
+    },
+    {
+        src: assets.IMG2,
+        alt: "Cute monster chef baking birthday cake",
+        title: "Chef Monster",
+        subtitle: "3D Illustration",
+    },
+    {
+        src: assets.sample_img_2,
+        alt: "Dreamscape pastel illustration",
+        title: "Dreamscape",
+        subtitle: "Fantasy",
+    },
+    {
+        src: assets.IMG3,
+        alt: "Stylized 3D character studying at desk",
+        title: "Study Time",
+        subtitle: "Character",
+    },
+    {
+        src: assets.IMG4,
+        alt: "Minimalist studio robotics portrait",
+        title: "Studio Bot",
+        subtitle: "Portrait",
+    },
+];
 
 const Header = () => {
     const { user, setShowLogin } = useContext(AppContext);
     const navigate = useNavigate();
+    const heroRef = useRef(null);
 
     const onClickHandler = () => {
         if (user) {
@@ -16,91 +60,128 @@ const Header = () => {
         }
     };
 
+    useEffect(() => {
+        const reducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches;
+        if (reducedMotion || !heroRef.current) return;
+
+        const ctx = gsap.context(() => {
+            gsap.fromTo(
+                ".hero-sub",
+                { opacity: 0, y: 14 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.65,
+                    delay: 0.25,
+                    ease: "power3.out",
+                }
+            );
+
+            gsap.fromTo(
+                ".hero-cta-row",
+                { opacity: 0, y: 14 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.65,
+                    delay: 0.35,
+                    ease: "power3.out",
+                }
+            );
+        }, heroRef);
+
+        return () => ctx.revert();
+    }, []);
+
     return (
-        <motion.div
-            className="flex flex-col justify-center items-center text-center my-20"
-            initial={{ opacity: 0.2, y: 100 }}
-            transition={{ duration: 1 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+        <section
+            ref={heroRef}
+            className="flex flex-col justify-center items-center text-center pt-10 pb-12 sm:pt-14 sm:pb-16"
         >
-            <motion.div
-                className="text-stone-500 inline-flex text-center gap-2 bg-white px-6 py-1 rounded-full border border-neutral-500"
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2, duration: 0.8 }}
-            >
-                <p>Best text to image generator</p>
-                <img src={assets.star_icon} alt="" />
-            </motion.div>
+            <MaskedHeading
+                text="Best text to image generator"
+                fillScale={1.3}
+                parallax={34}
+                reveal="scale"
+                trigger="view"
+                spotlight
+                spotlightRadius={180}
+                outline
+            />
 
-            <motion.h1
-                className="text-4xl max-w-[300px] sm:text-7xl sm:max-w-[590px] mx-auto mt-10 text-center"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.4, duration: 2 }}
-            >
-                Turn text to <span className="text-blue-600">image</span>, in
-                seconds.
-            </motion.h1>
-            <motion.p
-                className="text-center max-w-xl mx-auto mt-5"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6, duration: 0.8 }}
-            >
+            <div className="w-full max-w-4xl mx-auto mt-6">
+                <ParticleText
+                    text="Turn text to image, in seconds."
+                    highlightWord="image"
+                    particleSize={2}
+                    density={3}
+                    color="#0f172a"
+                    highlightColor="#06b6d4"
+                    gradientColors={["#2563eb", "#06b6d4", "#4f46e5"]}
+                    highlightMode="motion"
+                    shape="circle"
+                    intro="gather"
+                    scatter={180}
+                    gatherDuration={1600}
+                    stagger={420}
+                    clickBurst
+                    burstStrength={1}
+                    pointerRepel={40}
+                    repelRadius={120}
+                    idleDrift={0.7}
+                    trigger="hover"
+                    fontSize="clamp(2.35rem, 6vw, 4.75rem)"
+                    fontWeight={800}
+                    fontFamily="Outfit, sans-serif"
+                    glow
+                />
+            </div>
+
+            <p className="hero-sub text-center text-base sm:text-lg text-slate-600 max-w-xl mx-auto mt-3 leading-relaxed">
                 Unleash your creativity with AI. Turn your imagination into
-                visual art in seconds - just type and watch the magic happen.
-            </motion.p>
-            <motion.button
-                onClick={onClickHandler}
-                className="sm:text-lg text-white bg-black w-auto mt-8 px-12 py-2.5 flex items-center gap-2 rounded-full"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{
-                    default: { duration: 0.5 },
-                    opacity: { delay: 0.8, duration: 1 },
-                }}
-            >
-                Generate Images
-                <img className="h-6" src={assets.star_group} alt="" />
-            </motion.button>
+                visual art in seconds — just type your prompt and watch the
+                magic happen.
+            </p>
 
-            <motion.div
-                className="flex flex-wrap justify-center mt-16 gap-3"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 1, duration: 1 }}
-            >
-                {Array(6)
-                    .fill("")
-                    .map((item, index) => (
-                        <motion.img
-                            whileHover={{ scale: 1.05, duration: 0.1 }}
-                            className="rounded hover:scale-105 transition-all duration-300 cursor-pointer max-sm:w-10"
-                            src={
-                                index % 2 === 0
-                                    ? assets.IMG2
-                                    : assets.sample_img_1
-                            }
-                            alt=""
-                            key={index}
-                            width={70}
-                        />
-                    ))}
-            </motion.div>
+            <div className="hero-cta-row flex flex-wrap items-center justify-center gap-4 mt-8">
+                <div className="btn-glow-wrap">
+                    <MagneticButton
+                        onClick={onClickHandler}
+                        className="sm:text-base font-medium text-white bg-slate-900 hover:bg-slate-800 px-8 sm:px-10 py-3.5 flex items-center gap-2.5 rounded-full shadow-lg shadow-slate-900/20"
+                    >
+                        <span>Generate Images</span>
+                        <img className="h-5" src={assets.star_group} alt="" />
+                    </MagneticButton>
+                </div>
 
-            <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 1.2, duration: 0.8 }}
-                className="mt-2 text-neutral-600"
-            >
-                Generated images from imagify
-            </motion.p>
-        </motion.div>
+                <button
+                    type="button"
+                    onClick={() => navigate("/buy")}
+                    className="sm:text-base font-medium text-slate-700 bg-white/80 backdrop-blur-md hover:bg-white border border-slate-200/90 px-7 py-3.5 rounded-full shadow-sm hover:shadow transition-all duration-300"
+                >
+                    View Plans
+                </button>
+            </div>
+
+            <div className="mt-6 w-full max-w-5xl mx-auto">
+                <CircularCarousel
+                    items={carouselItems}
+                    preset="cylinder"
+                    intro="rise"
+                    cardWidth={220}
+                    aspectRatio={1}
+                    speed={14}
+                    captions
+                    onItemClick={onClickHandler}
+                />
+                <p className="-mt-4 text-xs sm:text-sm font-medium text-slate-500">
+                    Generated images from{" "}
+                    <span className="text-slate-800 font-semibold">imagify</span>
+                </p>
+            </div>
+        </section>
     );
 };
 
