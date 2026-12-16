@@ -12,11 +12,19 @@ export const generateImage = async (req, res) => {
             return res.json({ success: false, message: "Missing Details" });
         }
 
-        if (user.creditBalance === 0 || userModel.creditBalance < 0) {
+        if (user.creditBalance <= 0) {
             return res.json({
                 success: false,
                 message: "Insufficient Credit Balance",
                 creditBalance: user.creditBalance,
+            });
+        }
+
+        const apiKey = (process.env.CLIPDROP_API || "").trim();
+        if (!apiKey) {
+            return res.json({
+                success: false,
+                message: "CLIPDROP_API key is not configured",
             });
         }
 
@@ -28,7 +36,8 @@ export const generateImage = async (req, res) => {
             formData,
             {
                 headers: {
-                    "x-api-key": process.env.CLIPDROP_API,
+                    "x-api-key": apiKey,
+                    ...formData.getHeaders(),
                 },
                 responseType: "arraybuffer",
             }
@@ -48,7 +57,21 @@ export const generateImage = async (req, res) => {
             resultImage,
         });
     } catch (error) {
-        console.log(error);
-        res.json({ success: false, message: error.message });
+        let errorMessage = error.message;
+        if (error.response?.data) {
+            try {
+                const raw = Buffer.isBuffer(error.response.data)
+                    ? error.response.data.toString("utf8")
+                    : String(error.response.data);
+                const parsed = JSON.parse(raw);
+                errorMessage = parsed.error || parsed.message || raw;
+            } catch {
+                errorMessage = Buffer.isBuffer(error.response.data)
+                    ? error.response.data.toString("utf8")
+                    : error.message;
+            }
+        }
+        console.log("ClipDrop/Image Error:", error.response?.status, errorMessage);
+        res.json({ success: false, message: errorMessage });
     }
 };
